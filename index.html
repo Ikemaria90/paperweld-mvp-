@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paperweld | Medical Spa Compliance & Audit Readiness</title>
+    <!-- Include html2pdf library for professional client-side PDF downloads -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg-color: #0d1117;
@@ -196,16 +198,6 @@
 
         .export-box { margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px; }
         .section-divider { margin: 32px 0 16px 0; border: none; border-top: 1px solid var(--border-color); }
-
-        @media print {
-            body { background-color: #ffffff !important; color: #000000 !important; max-width: 100%; margin: 0; padding: 10px; }
-            .container { background-color: #ffffff !important; border: none; box-shadow: none; padding: 0; }
-            .container > *:not(#pdf-content):not(#export-section) { display: none !important; }
-            .export-box button, .export-box label, .export-box input { display: none !important; }
-            #pdf-content { display: block !important; background-color: #ffffff !important; color: #000000 !important; border: none !important; padding: 0 !important; }
-            .audit-table th { background-color: #f6f8fa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .risk-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
     </style>
 </head>
 <body>
@@ -325,7 +317,7 @@
 
         <div id="export-section" style="display: none;">
             <div class="export-box">
-                <button onclick="window.print()" class="secondary-btn">📥 Save / Print Formal PDF Report</button>
+                <button onclick="downloadPDF()" class="secondary-btn">📥 Download Formal PDF Report</button>
                 <label for="user-email" style="margin-top: 16px;">Save and email this complete audit report:</label>
                 <input type="email" id="user-email" placeholder="name@medspa.com">
                 <button id="submit-btn" onclick="saveReport()">Email Full Report</button>
@@ -440,6 +432,22 @@
             const percentage = Math.round((completed / total) * 100);
             document.getElementById('progress-percentage').innerText = `${percentage}% Compliant`;
             document.getElementById('progress-fill').style.width = `${percentage}%`;
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('pdf-content');
+            const state = document.getElementById('state').value;
+            const treatment = document.getElementById('treatment').value || 'Aesthetics';
+            
+            const opt = {
+                margin:       10,
+                filename:     `Paperweld-Audit-Report-${state}-${treatment.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().from(element).set(opt).save();
         }
 
         function saveReport() {
