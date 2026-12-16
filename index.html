@@ -459,7 +459,17 @@
             document.getElementById('progress-fill').style.width = `${percentage}%`;
         }
 
-        function downloadPDF() {
+        function loadLogoImage(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = src;
+            });
+        }
+
+        async function downloadPDF() {
             if (!window.jspdf || !window.jspdf.jsPDF) {
                 window.print();
                 return;
@@ -486,17 +496,31 @@
                 }
             }
 
+            const logoImg = await loadLogoImage('Paperweld-logo.jpg');
+            if (logoImg) {
+                try {
+                    const logoWidth = 72;
+                    const aspectRatio = (logoImg.naturalHeight || 1) / (logoImg.naturalWidth || 1);
+                    const logoHeight = Math.min(Math.max(logoWidth * aspectRatio, 24), 72);
+                    doc.addImage(logoImg, 'JPEG', margin, y - 10, logoWidth, logoHeight);
+                } catch (err) {
+                    // Continue generating PDF cleanly even if image draw fails
+                }
+            }
+
+            const headerTextX = logoImg ? margin + 86 : margin;
+
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(18);
             doc.setTextColor(3, 102, 214);
-            doc.text('PAPERWELD COMPLIANCE AUDIT', margin, y);
-            y += 20;
+            doc.text('PAPERWELD COMPLIANCE AUDIT', headerTextX, y + 6);
+            y += 26;
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(10);
             doc.setTextColor(87, 96, 106);
-            doc.text(metaText, margin, y);
-            y += 18;
+            doc.text(metaText, headerTextX, y);
+            y += 38;
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(12);
