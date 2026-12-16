@@ -358,6 +358,10 @@
             const resultTitle = document.getElementById('result-title');
             const tableBody = document.getElementById('result-table-body');
             const reportMeta = document.getElementById('report-meta');
+
+            const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            reportMeta.innerText = `Generated: ${currentDate} | Jurisdiction: ${state}`;
+            resultTitle.innerText = `Compliance Audit Checklist: ${treatment} Practices in ${state}`;
             
             tableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; padding: 20px;">Generating AI compliance audit requirements for ${state}...</td></tr>`;
             pdfContent.style.display = 'block';
@@ -371,11 +375,18 @@
                 });
                 
                 const data = await res.json();
-                const requirements = data.requirements || [];
+                if (!res.ok) {
+                    tableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #cf222e; padding: 20px;">${data.error || 'Failed to generate requirements.'}</td></tr>`;
+                    updateProgress();
+                    return;
+                }
 
-                const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-                reportMeta.innerText = `Generated: ${currentDate} | Jurisdiction: ${state}`;
-                resultTitle.innerText = `Compliance Audit Checklist: ${treatment} Practices in ${state}`;
+                const requirements = data.requirements || [];
+                if (requirements.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #57606a; padding: 20px;">No requirements returned for ${state} (${treatment}).</td></tr>`;
+                    updateProgress();
+                    return;
+                }
                 
                 let rowsHTML = '';
                 requirements.forEach((req, index) => {
@@ -404,7 +415,8 @@
                 updateProgress();
 
             } catch (err) {
-                tableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: red; padding: 20px;">Error communicating with AI service.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #cf222e; padding: 20px;">Error communicating with AI service.</td></tr>`;
+                updateProgress();
             }
         }
 
@@ -429,7 +441,11 @@
         function updateProgress() {
             const buttons = document.querySelectorAll('.status-action-btn');
             const total = buttons.length;
-            if (total === 0) return;
+            if (total === 0) {
+                document.getElementById('progress-percentage').innerText = '0% Compliant';
+                document.getElementById('progress-fill').style.width = '0%';
+                return;
+            }
 
             let completed = 0;
             buttons.forEach(btn => {
