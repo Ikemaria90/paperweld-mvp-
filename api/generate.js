@@ -39,8 +39,7 @@ Return ONLY valid JSON with no markdown formatting, no code blocks, and no extra
       },
       body: JSON.stringify({
         model: 'gpt-6-luna',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.3
+        messages: [{ role: 'user', content: prompt }]
       })
     });
 
